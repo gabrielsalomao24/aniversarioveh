@@ -337,10 +337,90 @@
     }
     #overlay.show { opacity: 1; pointer-events: all; }
 
-    /* Responsive tweaks */
+    /* ── GALLERY ── */
+    #gallery {
+      background: radial-gradient(ellipse at 50% 50%, #1c0b14 0%, #080205 100%);
+      overflow: hidden;
+    }
+    .gallery-wrap {
+      position: relative;
+      width: 100%; max-width: 420px;
+      display: flex; flex-direction: column;
+      align-items: center;
+    }
+    .photo-frame {
+      position: relative;
+      width: 100%; max-width: 340px;
+      aspect-ratio: 4/5;
+      margin-bottom: 20px;
+    }
+    .photo-frame::before {
+      content: '';
+      position: absolute; inset: -8px;
+      border: 1px solid rgba(201,169,110,0.25);
+      border-radius: 2px; pointer-events: none; z-index: 2;
+    }
+    .photo-frame::after {
+      content: '';
+      position: absolute; inset: -14px;
+      border: 1px solid rgba(201,169,110,0.1);
+      border-radius: 2px; pointer-events: none; z-index: 2;
+    }
+    #photo {
+      width: 100%; height: 100%;
+      object-fit: cover; border-radius: 1px; display: block;
+      transition: opacity 0.5s ease;
+      filter: sepia(0.12) contrast(1.04);
+    }
+    #photo.fade-out { opacity: 0; }
+    .photo-counter {
+      position: absolute; bottom: 10px; right: 12px;
+      font-size: 11px; letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.6);
+      background: rgba(0,0,0,0.5);
+      padding: 3px 8px; border-radius: 99px; z-index: 3;
+    }
+    #caption {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(17px, 3.8vw, 23px);
+      font-style: italic; font-weight: 300;
+      color: rgba(249,232,236,0.85);
+      letter-spacing: 0.04em; line-height: 1.45;
+      text-align: center; min-height: 52px;
+      transition: opacity 0.45s ease;
+      margin-bottom: 22px; max-width: 340px;
+    }
+    #caption.fade-out { opacity: 0; }
+    .gallery-dots {
+      display: flex; gap: 7px; justify-content: center;
+      margin-bottom: 22px; flex-wrap: wrap; max-width: 260px;
+    }
+    .gallery-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: rgba(201,169,110,0.2);
+      transition: all 0.3s ease; cursor: pointer;
+    }
+    .gallery-dot.active { background: var(--gold); transform: scale(1.6); }
+    .gallery-nav {
+      position: absolute; top: calc(50% - 30px); transform: translateY(-50%);
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(0,0,0,0.5); border: 1px solid rgba(201,169,110,0.3);
+      color: var(--gold); font-size: 15px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 10; transition: all 0.2s; padding: 0; letter-spacing: 0;
+    }
+    .gallery-nav::before { display: none; }
+    .gallery-nav:hover { background: rgba(200,85,106,0.4); border-color: var(--rose); }
+    .gallery-nav.prev { left: -20px; }
+    .gallery-nav.next { right: -20px; }
+
+    /* Responsive */
     @media (max-width: 480px) {
       .message-container { padding: 32px 24px; }
       .card { padding: 32px 24px; }
+      .gallery-nav.prev { left: -6px; }
+      .gallery-nav.next { right: -6px; }
+      .photo-frame { max-width: 280px; }
     }
   </style>
 </head>
@@ -384,7 +464,22 @@
   <p>Um presentinho especial para você...</p>
 </section>
 
-<!-- ── SCREEN 5: LETTER ── -->
+<!-- ── SCREEN 5: GALLERY ── -->
+<section class="screen" id="gallery">
+  <div class="gallery-wrap">
+    <button class="gallery-nav prev" onclick="prevPhoto()" aria-label="Foto anterior">&#8592;</button>
+    <button class="gallery-nav next" onclick="nextPhoto()" aria-label="Próxima foto">&#8594;</button>
+    <div class="photo-frame">
+      <img id="photo" src="" alt="Foto" />
+      <div class="photo-counter" id="photo-counter">1 / 10</div>
+    </div>
+    <p id="caption"></p>
+    <div class="gallery-dots" id="gallery-dots"></div>
+    <button id="gallery-next-btn" onclick="galleryNext()" style="display:none">Ver carta →</button>
+  </div>
+</section>
+
+<!-- ── SCREEN 6: LETTER ── -->
 <section class="screen" id="letter">
   <div class="card">
     <h2>Verônica,</h2>
@@ -569,8 +664,80 @@
     }
   }
 
-  // ── SCREEN 4: GIFT ──
+  // ── SCREEN 4: GIFT → GALLERY ──
   function openGift() {
+    transitionTo('gallery', 0);
+    setTimeout(initGallery, 700);
+  }
+
+  // ── GALLERY ──
+  const photos = [
+    { image:'assets/photos/foto1.jpg',  caption:'Parabéns meu amor por mais 1 ano ❤️' },
+    { image:'assets/photos/foto2.jpg',  caption:'Que nessa data de hoje Deus resplandeça sua vida ✨' },
+    { image:'assets/photos/foto3.jpg',  caption:'E que por mais um ano, você saiba...' },
+    { image:'assets/photos/foto4.jpg',  caption:'Sempre estarei ao seu lado ❤️' },
+    { image:'assets/photos/foto5.jpg',  caption:'Mesmo se tivesse 1.000 vidas...' },
+    { image:'assets/photos/foto6.jpg',  caption:'Nas 1.000 eu ainda te escolheria ❤️' },
+    { image:'assets/photos/foto7.jpg',  caption:'Feliz aniversário minha princesa 👑' },
+    { image:'assets/photos/foto8.jpg',  caption:'Eu ❤️' },
+    { image:'assets/photos/foto9.jpg',  caption:'Te ❤️' },
+    { image:'assets/photos/foto10.jpg', caption:'Amooo muitooo! ❤️❤️❤️' },
+  ];
+  let currentPhoto = 0;
+
+  function initGallery() {
+    // Build dots
+    const dotsEl = document.getElementById('gallery-dots');
+    dotsEl.innerHTML = photos.map((_, i) =>
+      `<div class="gallery-dot${i===0?' active':''}" onclick="goToPhoto(${i})"></div>`
+    ).join('');
+    loadPhoto(0);
+  }
+
+  function loadPhoto(idx, direction = 1) {
+    const imgEl     = document.getElementById('photo');
+    const captionEl = document.getElementById('caption');
+    const counterEl = document.getElementById('photo-counter');
+    const nextBtn   = document.getElementById('gallery-next-btn');
+
+    imgEl.classList.add('fade-out');
+    captionEl.classList.add('fade-out');
+
+    setTimeout(() => {
+      imgEl.src           = photos[idx].image;
+      captionEl.textContent = photos[idx].caption;
+      counterEl.textContent = `${idx + 1} / ${photos.length}`;
+
+      // Update dots
+      document.querySelectorAll('.gallery-dot').forEach((d, i) => {
+        d.classList.toggle('active', i === idx);
+      });
+
+      // Show "Ver carta" button only on last photo
+      nextBtn.style.display = idx === photos.length - 1 ? '' : 'none';
+
+      imgEl.classList.remove('fade-out');
+      captionEl.classList.remove('fade-out');
+    }, 480);
+
+    currentPhoto = idx;
+  }
+
+  function nextPhoto() {
+    const next = (currentPhoto + 1) % photos.length;
+    loadPhoto(next, 1);
+  }
+
+  function prevPhoto() {
+    const prev = (currentPhoto - 1 + photos.length) % photos.length;
+    loadPhoto(prev, -1);
+  }
+
+  function goToPhoto(idx) {
+    loadPhoto(idx);
+  }
+
+  function galleryNext() {
     transitionTo('letter');
   }
 
